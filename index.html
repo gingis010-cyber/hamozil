@@ -25,7 +25,7 @@
 <meta name="twitter:title"       content="קבוצת המוזיל — מתאגדים ומשלמים פחות. לעסקים ולמשקי בית.">
 <meta name="twitter:description" content="מיזם חברתי-עסקי לכוח קנייה קבוצתי. בלי דמי הצטרפות ובלי התחייבות.">
 <meta name="twitter:image"       content="https://gingis010-cyber.github.io/hamozil/og-image-v2.png">
-<meta name="theme-color" content="#0D6B54">
+<meta name="theme-color" content="#0F172A">
 <!-- מידע מובנה לגוגל. המוזיל אינו עסק עם כתובת ושעות, ולכן הסוג הוא ארגון,
      ורק עובדות אמיתיות: שם, תיאור, כתובת האתר והלוגו. -->
 <script type="application/ld+json">
@@ -38,10 +38,10 @@
   "logo": "https://gingis010-cyber.github.io/hamozil/og-image-v2.png"
 }
 </script>
-<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%230D6B54%22%2F%3E%3Ctext%20x%3D%2240%22%20y%3D%2245%22%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-size%3D%2238%22%20font-weight%3D%22700%22%20fill%3D%22%23ffffff%22%20text-anchor%3D%22middle%22%3E%E2%82%AA%3C%2Ftext%3E%3Cpath%20d%3D%22M19%2026%20L19%2040%20M14.5%2035%20L19%2040.5%20L23.5%2035%22%20fill%3D%22none%22%20stroke%3D%22%23C08A1E%22%20stroke-width%3D%224.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23F59E0B%22%2F%3E%3Ctext%20x%3D%2240%22%20y%3D%2245%22%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-size%3D%2238%22%20font-weight%3D%22700%22%20fill%3D%22%23ffffff%22%20text-anchor%3D%22middle%22%3E%E2%82%AA%3C%2Ftext%3E%3Cpath%20d%3D%22M19%2026%20L19%2040%20M14.5%2035%20L19%2040.5%20L23.5%2035%22%20fill%3D%22none%22%20stroke%3D%22%23C08A1E%22%20stroke-width%3D%224.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Hebrew:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   /* ---------------------------------------------------------------
      המוזיל — דף נחיתה
@@ -49,20 +49,24 @@
      המספרים של הקטגוריה (סליקה / חשמל / שליחויות) יושבים ב-CATEGORY
      בתחתית הקובץ — החלפת קטגוריה = עריכת אובייקט אחד.
   ----------------------------------------------------------------*/
+  /* ערכת העיצוב "לילה וזהב" (29.11.2026), מהסקיל לעיצוב אתרים ui-ux-pro-max:
+     Trust & Authority + Minimalism & Swiss Style, רקע כחול כהה, זהב לפעולה, IBM Plex Sans Hebrew.
+     שמות המשתנים נשארו מהעיצוב הקודם (green = צבע הפעולה) כדי לא לגעת בכל כלל בנפרד. */
   :root{
-    --paper:#F7F4EE;
-    --surface:#FFFFFF;
-    --ink:#14201D;
-    --muted:#5D6B66;
-    --line:#E3DED4;
-    --green:#0D6B54;
-    --green-deep:#07503D;
-    --green-soft:#E7F0EC;
-    --loss:#A93B26;
-    --loss-soft:#FBEDEA;
-    --gold:#C08A1E;
+    --paper:#0F172A;
+    --surface:#1E2638;
+    --ink:#F8FAFC;
+    --muted:#A3B1C6;
+    --line:#334155;
+    --green:#F59E0B;
+    --green-deep:#FBBF24;
+    --green-soft:rgba(245,158,11,.12);
+    --on-action:#0F172A;
+    --loss:#F87171;
+    --loss-soft:rgba(248,113,113,.12);
+    --gold:#FBBF24;
     --radius:14px;
-    --shadow:0 1px 2px rgba(20,32,29,.05), 0 8px 28px rgba(20,32,29,.07);
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 10px 30px rgba(0,0,0,.28);
   }
   *{box-sizing:border-box}
   /* התצוגות והשדות המוחלפים מוסתרים דרך התכונה hidden — כלל display
@@ -71,10 +75,10 @@
   html{scroll-behavior:smooth}
   body{
     margin:0; background:var(--paper); color:var(--ink);
-    font-family:'Assistant', 'Segoe UI', Arial, sans-serif;
+    font-family:'IBM Plex Sans Hebrew', system-ui, sans-serif;
     font-size:calc(18px * var(--ts,1)); line-height:1.7; -webkit-font-smoothing:antialiased;
   }
-  h1,h2,h3{font-family:'Frank Ruhl Libre', Georgia, serif; line-height:1.2; margin:0; font-weight:700;}
+  h1,h2,h3{font-family:'IBM Plex Sans Hebrew', system-ui, sans-serif; line-height:1.2; margin:0; font-weight:700;}
   h1{font-size:calc(clamp(34px,5.2vw,62px) * var(--ts,1)); font-weight:900; letter-spacing:-.5px}
   h2{font-size:calc(clamp(28px,3.6vw,42px) * var(--ts,1)); font-weight:700}
   h3{font-size:calc(22px * var(--ts,1))}
@@ -96,11 +100,11 @@
   }
   .nav{display:flex; align-items:center; justify-content:space-between;
        min-height:70px; flex-wrap:wrap; row-gap:8px; padding-block:8px}
-  .logo{display:flex; align-items:center; gap:10px; font-family:'Frank Ruhl Libre',serif; font-weight:900; font-size:calc(26px * var(--ts,1))}
+  .logo{display:flex; align-items:center; gap:10px; font-family:'IBM Plex Sans Hebrew', system-ui, sans-serif; font-weight:900; font-size:calc(26px * var(--ts,1))}
   /* השם ומתחתיו שורת המשנה — שתי שורות צפופות שנכנסות לגובה הסרגל */
   .logo-txt{display:flex; flex-direction:column; line-height:1.05; white-space:nowrap}
   .logo-sub{
-    font-family:'Assistant',sans-serif; font-size:.42em; font-weight:700;
+    font-family:'IBM Plex Sans Hebrew', system-ui, sans-serif; font-size:.42em; font-weight:700;
     color:var(--green); letter-spacing:.08em; margin-top:2px;
   }
   /* הסמל הוא תג מחיר עם חץ יורד — SVG כדי שיישאר חד בכל גודל ובהדפסה */
@@ -148,7 +152,7 @@
   .hero h1{max-width:19ch}
   .hero .hero-h{font-size:calc(clamp(34px,5.2vw,62px) * var(--ts,1)); font-weight:900; letter-spacing:-.5px; max-width:19ch}
   .hero .sub{
-    font-family:'Frank Ruhl Libre',serif; font-size:calc(clamp(19px,2.2vw,25px) * var(--ts,1));
+    font-family:'IBM Plex Sans Hebrew', system-ui, sans-serif; font-size:calc(clamp(19px,2.2vw,25px) * var(--ts,1));
     color:var(--green-deep); margin:18px 0 8px; font-weight:500;
   }
   .hero p.lead{margin-top:14px}
@@ -166,14 +170,14 @@
   .stat-row{display:flex; justify-content:space-between; align-items:baseline; padding:15px 0; border-bottom:1px dashed var(--line)}
   .stat-row:last-child{border-bottom:0}
   .stat-row .k{color:var(--muted); font-size:calc(16px * var(--ts,1)); font-weight:600}
-  .stat-row .v{font-family:'Frank Ruhl Libre',serif; font-size:calc(30px * var(--ts,1)); font-weight:900}
+  .stat-row .v{font-family:'IBM Plex Sans Hebrew', system-ui, sans-serif; font-size:calc(30px * var(--ts,1)); font-weight:900}
   .v.loss{color:var(--loss)}
   .v.good{color:var(--green-deep)}
   .note{font-size:calc(15px * var(--ts,1)); color:var(--muted); margin-top:14px}
   /* "דוגמה" גדול שחולש על שני הצדדים — הטקסט והטבלה */
   .ex-head{display:flex; align-items:center; gap:18px; margin-bottom:34px}
   .ex-head span{
-    font-family:'Frank Ruhl Libre',serif; font-weight:900;
+    font-family:'IBM Plex Sans Hebrew', system-ui, sans-serif; font-weight:900;
     font-size:calc(clamp(28px,3.4vw,40px) * var(--ts,1)); color:var(--gold); letter-spacing:.04em; flex:none;
   }
   .ex-head::after{content:''; flex:1; height:3px; background:var(--gold); opacity:.28; border-radius:2px}
@@ -194,7 +198,7 @@
     padding:16px 14px; text-align:center;
   }
   .compare .tag{font-size:calc(14px * var(--ts,1)); font-weight:700; color:var(--muted); margin-bottom:6px}
-  .compare .rate{font-family:'Frank Ruhl Libre',serif; font-weight:900; line-height:1;
+  .compare .rate{font-family:'IBM Plex Sans Hebrew', system-ui, sans-serif; font-weight:900; line-height:1;
                  font-size:min(calc(32px * var(--ts,1)), 8.5vw)}
   .compare .amt{font-weight:700; margin-top:6px; font-size:min(calc(17px * var(--ts,1)), 5.4vw)}
   /* בלוק נפרד כדי ששני הכרטיסים ייראו זהים בכל רוחב מסך */
@@ -221,7 +225,7 @@
   .step .n{
     width:38px;height:38px;border-radius:10px;background:var(--green-soft);color:var(--green-deep);
     display:grid;place-items:center;font-weight:900;font-size:calc(18px * var(--ts,1));margin-bottom:16px;
-    font-family:'Frank Ruhl Libre',serif;
+    font-family:'IBM Plex Sans Hebrew', system-ui, sans-serif;
   }
   .step h3{font-size:calc(19px * var(--ts,1)); margin-bottom:8px}
   .step p{font-size:calc(16px * var(--ts,1)); color:var(--muted); margin:0}
@@ -241,15 +245,15 @@
   .risk-table td{padding:20px 16px; border-bottom:1px solid #22302C; vertical-align:middle}
   .risk-table tr:last-child td{border-bottom:0}
   .risk-table td:first-child{font-weight:600}
-  .zero{color:#7FD3B4; font-weight:900; font-family:'Frank Ruhl Libre',serif; font-size:calc(23px * var(--ts,1))}
-  .win{color:var(--gold); font-weight:900; font-family:'Frank Ruhl Libre',serif; font-size:calc(19px * var(--ts,1))}
+  .zero{color:#7FD3B4; font-weight:900; font-family:'IBM Plex Sans Hebrew', system-ui, sans-serif; font-size:calc(23px * var(--ts,1))}
+  .win{color:var(--gold); font-weight:900; font-family:'IBM Plex Sans Hebrew', system-ui, sans-serif; font-size:calc(19px * var(--ts,1))}
   .risk-table .sub{display:block; font-size:calc(13.5px * var(--ts,1)); color:#93A29D; font-weight:600; margin-top:3px}
   .split{
     margin-top:16px; background:#fff; border:1px solid #CADED6; border-radius:11px;
     padding:16px 18px; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;
   }
   .split .you{font-weight:700; color:var(--green-deep); font-size:calc(16px * var(--ts,1))}
-  .split .you b{font-family:'Frank Ruhl Libre',serif; font-size:calc(22px * var(--ts,1)); display:block}
+  .split .you b{font-family:'IBM Plex Sans Hebrew', system-ui, sans-serif; font-size:calc(22px * var(--ts,1)); display:block}
   .split .us{font-size:calc(14.5px * var(--ts,1)); color:var(--muted); text-align:left}
   .punch{
     margin-top:34px; padding:24px 26px; background:#1D2C28; border-right:4px solid #7FD3B4;
@@ -265,7 +269,7 @@
   .field .hint{font-size:calc(14px * var(--ts,1)); color:var(--muted); font-weight:400}
   .input-wrap{position:relative}
   .field input{
-    width:100%; padding:14px 16px; font-size:calc(20px * var(--ts,1)); font-family:'Frank Ruhl Libre',serif; font-weight:700;
+    width:100%; padding:14px 16px; font-size:calc(20px * var(--ts,1)); font-family:'IBM Plex Sans Hebrew', system-ui, sans-serif; font-weight:700;
     border:2px solid var(--line); border-radius:10px; background:var(--paper); color:var(--ink);
   }
   .field input:focus{outline:none; border-color:var(--green); background:#fff}
@@ -280,7 +284,7 @@
     padding:18px 20px; margin-bottom:24px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;
   }
   .today .lbl{font-weight:700; color:#7E2E1D; font-size:calc(16px * var(--ts,1))}
-  .today .amt{font-family:'Frank Ruhl Libre',serif; font-size:calc(32px * var(--ts,1)); font-weight:900; color:var(--loss)}
+  .today .amt{font-family:'IBM Plex Sans Hebrew', system-ui, sans-serif; font-size:calc(32px * var(--ts,1)); font-weight:900; color:var(--loss)}
   .save-grid{display:grid; gap:10px}
   .save-row{
     display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:14px;
@@ -289,8 +293,8 @@
   .save-row .drop{font-weight:700; color:var(--green-deep); font-size:calc(16px * var(--ts,1)); white-space:nowrap}
   .bar{height:9px; background:#DCEAE4; border-radius:99px; overflow:hidden}
   .bar i{display:block; height:100%; background:var(--green); border-radius:99px}
-  .save-row .amt{font-family:'Frank Ruhl Libre',serif; font-weight:900; font-size:calc(21px * var(--ts,1)); color:var(--green-deep); text-align:left}
-  .save-row .amt small{display:block; font-size:calc(13px * var(--ts,1)); color:var(--muted); font-weight:600; font-family:'Assistant',sans-serif; white-space:nowrap}
+  .save-row .amt{font-family:'IBM Plex Sans Hebrew', system-ui, sans-serif; font-weight:900; font-size:calc(21px * var(--ts,1)); color:var(--green-deep); text-align:left}
+  .save-row .amt small{display:block; font-size:calc(13px * var(--ts,1)); color:var(--muted); font-weight:600; font-family:'IBM Plex Sans Hebrew', system-ui, sans-serif; white-space:nowrap}
   /* גריד לא מכווץ ילדים מתחת ל-min-content אלא אם אומרים לו במפורש */
   .calc > *, .cols > *, .save-row > *{min-width:0}
   .honest{
@@ -308,7 +312,7 @@
   .st-pick{max-width:460px}
   .st-pick label{display:block; font-weight:700; font-size:calc(17px * var(--ts,1)); margin-bottom:8px}
   .st-pick select{
-    width:100%; padding:13px 14px; font-family:'Assistant',sans-serif; font-size:calc(18px * var(--ts,1)); font-weight:700;
+    width:100%; padding:13px 14px; font-family:'IBM Plex Sans Hebrew', system-ui, sans-serif; font-size:calc(18px * var(--ts,1)); font-weight:700;
     border:2px solid var(--green); border-radius:10px; background:var(--green-soft); color:var(--green-deep); cursor:pointer;
   }
   .st-pick select:focus{outline:3px solid var(--gold); outline-offset:2px}
@@ -320,10 +324,10 @@
   .st-item label{display:block; font-weight:700; font-size:calc(16px * var(--ts,1)); margin-bottom:7px}
   .st-item label .u{font-weight:400; color:var(--muted); font-size:calc(14px * var(--ts,1))}
   .st-item input, .st-foot select{
-    width:100%; padding:12px 14px; font-size:calc(19px * var(--ts,1)); font-family:'Frank Ruhl Libre',serif; font-weight:700;
+    width:100%; padding:12px 14px; font-size:calc(19px * var(--ts,1)); font-family:'IBM Plex Sans Hebrew', system-ui, sans-serif; font-weight:700;
     border:2px solid var(--line); border-radius:10px; background:var(--paper); color:var(--ink);
   }
-  .st-foot select{font-family:'Assistant',sans-serif; font-size:calc(16px * var(--ts,1)); font-weight:600}
+  .st-foot select{font-family:'IBM Plex Sans Hebrew', system-ui, sans-serif; font-size:calc(16px * var(--ts,1)); font-weight:600}
   .st-item input:focus, .st-foot select:focus{outline:none; border-color:var(--green); background:#fff}
   .st-foot{
     display:grid; grid-template-columns:1fr auto; gap:16px; align-items:end;
@@ -338,8 +342,8 @@
   .res{background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:18px 20px; box-shadow:var(--shadow)}
   .res-top{display:flex; justify-content:space-between; align-items:baseline; gap:6px 14px; flex-wrap:wrap}
   .res-name{font-weight:700; font-size:calc(17px * var(--ts,1))}
-  .res-mine{font-family:'Frank Ruhl Libre',serif; font-weight:900; font-size:calc(22px * var(--ts,1))}
-  .res-mine small{font-family:'Assistant',sans-serif; font-size:calc(13px * var(--ts,1)); font-weight:600; color:var(--muted)}
+  .res-mine{font-family:'IBM Plex Sans Hebrew', system-ui, sans-serif; font-weight:900; font-size:calc(22px * var(--ts,1))}
+  .res-mine small{font-family:'IBM Plex Sans Hebrew', system-ui, sans-serif; font-size:calc(13px * var(--ts,1)); font-weight:600; color:var(--muted)}
   .verdict{display:inline-block; font-weight:700; font-size:calc(14.5px * var(--ts,1)); padding:3px 12px; border-radius:999px; margin-top:8px}
   .v-hi{background:var(--loss-soft); color:var(--loss)}
   .v-lo{background:var(--green-soft); color:var(--green-deep)}
@@ -378,7 +382,7 @@
   .tier-head{display:flex; align-items:center; gap:10px; margin-bottom:6px}
   .tier-n{
     width:30px;height:30px;border-radius:8px;background:var(--green-soft);color:var(--green-deep);
-    display:grid;place-items:center;font-weight:900;font-size:calc(15px * var(--ts,1));font-family:'Frank Ruhl Libre',serif;flex:none;
+    display:grid;place-items:center;font-weight:900;font-size:calc(15px * var(--ts,1));font-family:'IBM Plex Sans Hebrew', system-ui, sans-serif;flex:none;
   }
   .tier h3{font-size:calc(19px * var(--ts,1))}
   .tier .who{font-size:calc(15px * var(--ts,1)); color:var(--muted); margin:0 0 16px}
@@ -411,25 +415,25 @@
   .stack-row .cat small{display:block; font-weight:600; color:var(--muted); font-size:calc(13px * var(--ts,1))}
   .stack-row input{
     width:100%; padding:9px 11px; border:2px solid var(--line); border-radius:8px;
-    background:var(--paper); font-family:'Frank Ruhl Libre',serif; font-weight:700; font-size:calc(17px * var(--ts,1)); color:var(--ink);
+    background:var(--paper); font-family:'IBM Plex Sans Hebrew', system-ui, sans-serif; font-weight:700; font-size:calc(17px * var(--ts,1)); color:var(--ink);
   }
   .stack-row input:focus{outline:none; border-color:var(--green); background:#fff}
   .stack-row .pct{font-weight:700; color:var(--muted); font-size:calc(15px * var(--ts,1))}
-  .stack-row .mo,.stack-row .yr{font-family:'Frank Ruhl Libre',serif; font-weight:900; color:var(--green-deep); font-size:calc(19px * var(--ts,1))}
+  .stack-row .mo,.stack-row .yr{font-family:'IBM Plex Sans Hebrew', system-ui, sans-serif; font-weight:900; color:var(--green-deep); font-size:calc(19px * var(--ts,1))}
   /* שורת ענף — לא רלוונטית לכל עסק, לכן מסומנת ויזואלית */
   .stack-row.branch-row{background:var(--green-soft)}
   .branch-tag{
     display:inline-block; background:var(--green); color:#fff; border-radius:999px;
     padding:2px 10px; font-size:calc(12px * var(--ts,1)); font-weight:700; margin-left:8px; vertical-align:middle;
-    font-family:'Assistant',sans-serif;
+    font-family:'IBM Plex Sans Hebrew', system-ui, sans-serif;
   }
   .stack-total{
     display:grid; grid-template-columns:1.5fr 1.1fr .8fr .9fr .9fr; gap:12px;
     align-items:center; padding:20px 22px; background:var(--green); color:#fff;
   }
   .stack-total .lbl{font-weight:700; font-size:calc(18px * var(--ts,1)); grid-column:1 / span 3}
-  .stack-total .mo,.stack-total .yr{font-family:'Frank Ruhl Libre',serif; font-weight:900; font-size:calc(26px * var(--ts,1))}
-  .stack-total small{display:block; font-family:'Assistant',sans-serif; font-size:calc(12.5px * var(--ts,1)); font-weight:600; color:#BEDDD2}
+  .stack-total .mo,.stack-total .yr{font-family:'IBM Plex Sans Hebrew', system-ui, sans-serif; font-weight:900; font-size:calc(26px * var(--ts,1))}
+  .stack-total small{display:block; font-family:'IBM Plex Sans Hebrew', system-ui, sans-serif; font-size:calc(12.5px * var(--ts,1)); font-weight:600; color:#BEDDD2}
   .stack-note{padding:16px 22px; background:var(--green-soft); font-size:calc(15px * var(--ts,1)); color:#31544A; border-top:1px solid #CADED6}
 
   /* ---------- שקיפות ---------- */
@@ -481,8 +485,8 @@
     .stack-row{grid-template-columns:1fr 1fr; gap:8px 12px; padding:18px}
     .stack-row .cat,.stack-row .inp,.stack-row .pct{grid-column:1 / -1}
     .stack-row .pct{color:var(--green-deep); font-size:calc(14px * var(--ts,1))}
-    .stack-row .mo::before{content:'לחודש'; display:block; font-family:'Assistant',sans-serif; font-size:calc(12px * var(--ts,1)); font-weight:600; color:var(--muted)}
-    .stack-row .yr::before{content:'לשנה'; display:block; font-family:'Assistant',sans-serif; font-size:calc(12px * var(--ts,1)); font-weight:600; color:var(--muted)}
+    .stack-row .mo::before{content:'לחודש'; display:block; font-family:'IBM Plex Sans Hebrew', system-ui, sans-serif; font-size:calc(12px * var(--ts,1)); font-weight:600; color:var(--muted)}
+    .stack-row .yr::before{content:'לשנה'; display:block; font-family:'IBM Plex Sans Hebrew', system-ui, sans-serif; font-size:calc(12px * var(--ts,1)); font-weight:600; color:var(--muted)}
     .stack-row .yr{text-align:left}
     .stack-total{grid-template-columns:1fr 1fr; gap:10px}
     .stack-total .lbl{grid-column:1 / -1}
@@ -577,7 +581,7 @@
   .modal-close:hover{border-color:var(--green); color:var(--green-deep)}
   .modal-close:focus-visible{outline:3px solid var(--gold); outline-offset:2px}
   .doc{padding:22px 24px 28px; overflow-y:auto; font-size:calc(16px * var(--ts,1)); line-height:1.75; color:#2C3B36}
-  .doc h3{font-family:'Assistant',sans-serif; font-size:calc(17.5px * var(--ts,1)); color:var(--ink); margin:22px 0 6px}
+  .doc h3{font-family:'IBM Plex Sans Hebrew', system-ui, sans-serif; font-size:calc(17.5px * var(--ts,1)); color:var(--ink); margin:22px 0 6px}
   .doc h3:first-child{margin-top:0}
   .doc p{margin:0 0 11px}
   .doc ul{margin:0 0 12px; padding-inline-start:20px}
@@ -654,7 +658,7 @@
   }
   .rung .who{font-size:calc(14px * var(--ts,1)); color:var(--muted); font-weight:700}
   .rung .num{
-    font-family:'Frank Ruhl Libre',serif; font-weight:900; line-height:1; margin:8px 0 6px;
+    font-family:'IBM Plex Sans Hebrew', system-ui, sans-serif; font-weight:900; line-height:1; margin:8px 0 6px;
     font-size:calc(30px * var(--ts,1));
   }
   .rung .pow{font-size:calc(14px * var(--ts,1)); font-weight:700}
@@ -711,6 +715,84 @@
     .toast{inset-block-end:calc(var(--cta-h,64px) + 150px)}
   }
 
+
+  /* ================================================================
+     ערכת "לילה וזהב" — תיקון כל צבע בהיר שנכתב ישירות בכללים למעלה
+     ================================================================ */
+  header{background:rgba(15,23,42,.9)}
+  .mobile-cta{background:rgba(15,23,42,.96)}
+  .tabs{border-color:var(--line); background:rgba(255,255,255,.04)}
+  .tab{color:var(--muted)}
+  .tab:hover{background:rgba(255,255,255,.06)}
+  .tab.is-on{background:#2A3550; color:var(--ink)}
+  .btn-primary{color:var(--on-action); box-shadow:0 6px 18px rgba(245,158,11,.22)}
+  .btn-primary:hover{box-shadow:0 10px 24px rgba(245,158,11,.3)}
+  .btn:focus-visible{outline:3px solid var(--gold); outline-offset:2px}
+  .badge{border-color:rgba(245,158,11,.35)}
+  .ex-tag{color:var(--on-action)}
+  .saved{border-color:var(--line)}
+  .saved .stat-row{border-bottom-color:var(--line)}
+  .net{border-top-color:var(--line); color:var(--muted)}
+  .risk{background:#162033; border:1px solid var(--line); color:#E2E8F0}
+  .risk .lead{color:#B6C2D4}
+  .risk-table th{color:#9AA8BD; border-bottom-color:var(--line)}
+  .risk-table td{border-bottom-color:#283449}
+  .risk-table .sub{color:#9AA8BD}
+  .zero{color:#34D399}
+  .split{background:var(--surface); border-color:var(--line)}
+  .punch{background:#1E2A3F; border-right-color:var(--green); color:#F1F5F9}
+  .field input:focus,.st-item input:focus,.st-foot select:focus,.stack-row input:focus{background:var(--surface)}
+  .calc-out{border-color:var(--line)}
+  .today{border-color:rgba(248,113,113,.35)}
+  .today .lbl{color:#FCA5A5}
+  .save-row{background:var(--surface); border-color:var(--line)}
+  .bar{background:#334155}
+  .honest{color:var(--muted); background:var(--surface); border-color:var(--line)}
+  select option{background:#1E2638; color:#F8FAFC}
+  .v-mid{background:#2A3550}
+  .scale{background:#334155}
+  .scale .band{background:rgba(245,158,11,.45)}
+  .scale .me{border-color:var(--paper); box-shadow:0 1px 6px rgba(0,0,0,.5)}
+  .prog{background:#334155}
+  .st-cta{border-color:var(--line)}
+  .st-cta p{color:var(--muted)}
+  .st-cta .btn-ghost:hover{color:var(--on-action)}
+  .chip{color:#CBD5E1}
+  .chip.live{color:var(--on-action)}
+  .branch-tag{color:var(--on-action)}
+  .stack-total{color:var(--on-action)}
+  .stack-total small{color:rgba(15,23,42,.72)}
+  .stack-note{color:var(--muted); border-top-color:var(--line)}
+  details[open]{border-color:rgba(245,158,11,.4)}
+  .join{background:#162033; border:1px solid var(--line)}
+  .join .lead{color:#CBD5E1}
+  .form button{background:var(--green); color:var(--on-action)}
+  .form-sep{color:#CBD5E1}
+  .form-note{color:var(--muted)}
+  .skip-link{color:var(--on-action)}
+  .to-top:hover{color:var(--on-action)}
+  .doc{color:#CBD5E1}
+  .fill{background:rgba(251,191,36,.18)}
+  .btn-wa:hover{color:#0A2A18}
+  .toast{color:var(--on-action)}
+  .nudge p{color:#CBD5E1}
+  .thanks .after p{color:#E2E8F0}
+  /* "טוב" (זול יותר, חיסכון) בירוק — הזהב שמור לפעולות */
+  .v-lo{background:rgba(52,211,153,.12); color:#34D399}
+  .v.good,.compare .rate.good,.compare .amt.good{color:#34D399}
+  /* שורת העובדות מתחת להירו */
+  .facts{border-top:1px solid var(--line); border-bottom:1px solid var(--line)}
+  .facts .wrap{display:grid; grid-template-columns:repeat(4,1fr)}
+  .fact{padding:26px 14px; border-inline-start:1px solid var(--line)}
+  .fact:first-child{border-inline-start:0}
+  .fact b{display:block; font-size:calc(34px * var(--ts,1)); line-height:1.1; color:var(--ink); font-weight:700}
+  .fact span{color:var(--muted); font-size:calc(15px * var(--ts,1))}
+  @media (max-width:700px){
+    .facts .wrap{grid-template-columns:1fr 1fr}
+    .fact:nth-child(3){border-inline-start:0}
+    .fact:nth-child(n+3){border-top:1px solid var(--line)}
+    .fact b{font-size:calc(28px * var(--ts,1))}
+  }
 </style>
 </head>
 <body>
@@ -720,8 +802,8 @@
   <div class="wrap nav">
     <div class="logo">
       <span class="mark"><svg viewBox="0 0 64 64" role="img" aria-label="קבוצת המוזיל">
-        <rect width="64" height="64" rx="15" fill="#0D6B54"/>
-        <text x="40" y="45" font-family="Assistant,Arial,Helvetica,sans-serif" font-size="38" font-weight="700" fill="#ffffff" text-anchor="middle">₪</text><path d="M19 26 L19 40 M14.5 35 L19 40.5 L23.5 35" fill="none" stroke="#C08A1E" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect width="64" height="64" rx="15" fill="#F59E0B"/>
+        <text x="40" y="45" font-family="Assistant,Arial,Helvetica,sans-serif" font-size="38" font-weight="700" fill="#0F172A" text-anchor="middle">₪</text><path d="M19 26 L19 40 M14.5 35 L19 40.5 L23.5 35" fill="none" stroke="#0F172A" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
       </svg></span>
       <span class="logo-txt">קבוצת המוזיל<span class="logo-sub">מתאגדים ומשלמים פחות</span></span>
     </div>
@@ -760,6 +842,16 @@
     <span><b class="tick">✓</b> ללא התחייבות</span>
     <span><b class="tick">✓</b> ההחלטה תמיד שלכם</span>
     <span><b class="tick">✓</b> אתם יכולים רק להרוויח</span>
+  </div>
+</section>
+
+<!-- ==================== שורת עובדות ==================== -->
+<section class="facts" aria-label="עובדות על הקבוצה">
+  <div class="wrap">
+    <div class="fact"><b>0 ₪</b><span>דמי הצטרפות</span></div>
+    <div class="fact"><b>10%</b><span>רק ממה שחסכתם</span></div>
+    <div class="fact"><b>67</b><span>סוגי עסקים להשוואה</span></div>
+    <div class="fact"><b>5</b><span>עסקים פותחים השוואה</span></div>
   </div>
 </section>
 
@@ -1560,8 +1652,8 @@
   <div class="foot">
     <div class="logo" style="font-size:calc(21px * var(--ts,1))">
       <span class="mark" style="width:31px;height:31px"><svg viewBox="0 0 64 64" aria-hidden="true">
-        <rect width="64" height="64" rx="15" fill="#0D6B54"/>
-        <text x="40" y="45" font-family="Assistant,Arial,Helvetica,sans-serif" font-size="38" font-weight="700" fill="#ffffff" text-anchor="middle">₪</text><path d="M19 26 L19 40 M14.5 35 L19 40.5 L23.5 35" fill="none" stroke="#C08A1E" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect width="64" height="64" rx="15" fill="#F59E0B"/>
+        <text x="40" y="45" font-family="Assistant,Arial,Helvetica,sans-serif" font-size="38" font-weight="700" fill="#0F172A" text-anchor="middle">₪</text><path d="M19 26 L19 40 M14.5 35 L19 40.5 L23.5 35" fill="none" stroke="#0F172A" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
       </svg></span>
       <span class="logo-txt">קבוצת המוזיל<span class="logo-sub">מתאגדים ומשלמים פחות</span></span>
     </div>
@@ -3005,6 +3097,6 @@ document.addEventListener('keydown', e => {
 </script>
 
 <!-- סרגל הנגישות — רכיב משותף לכל האתרים. מוטמע כשורה אחת. -->
-<script src="a11y-widget.js" data-side="right" data-color="#0D6B54" data-statement="[data-doc=&quot;doc-a11y&quot;]" defer></script>
+<script src="a11y-widget.js" data-side="right" data-color="#F59E0B" data-statement="[data-doc=&quot;doc-a11y&quot;]" defer></script>
 </body>
 </html>
