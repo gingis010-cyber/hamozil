@@ -338,6 +338,32 @@
   .st-foot .btn{white-space:nowrap}
   .st-privacy{font-size:calc(14.5px * var(--ts,1)); color:var(--muted); margin:16px 0 0}
   .st-msg{margin:14px 0 0; font-weight:700; color:var(--loss)}
+  /* תוספות של העסק עצמו (29.11.2026) */
+  .st-add{margin-top:16px}
+  .st-add-open{
+    width:100%; text-align:start; cursor:pointer; padding:12px 14px; border-radius:10px;
+    background:none; border:2px dashed var(--line); color:var(--green-deep);
+    font-family:'IBM Plex Sans Hebrew', system-ui, sans-serif; font-weight:700; font-size:calc(16px * var(--ts,1));
+  }
+  .st-add-open:hover{border-color:var(--green)}
+  .st-add-open:focus-visible{outline:3px solid var(--gold); outline-offset:2px}
+  .st-add-box{margin-top:12px; padding:16px; border:1px solid var(--line); border-radius:12px; display:grid; gap:14px}
+  .st-add-box label{display:grid; gap:7px; font-weight:700; font-size:calc(15px * var(--ts,1))}
+  .st-add-box input, .st-add-box select{
+    width:100%; min-width:0; padding:11px 13px; border:2px solid var(--line); border-radius:10px;
+    background:var(--paper); color:var(--ink); font-family:'IBM Plex Sans Hebrew', system-ui, sans-serif;
+    font-size:calc(17px * var(--ts,1)); font-weight:600;
+  }
+  .st-add-box input:focus, .st-add-box select:focus{outline:none; border-color:var(--green)}
+  .st-add-row{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:14px}
+  .st-add-box .btn{justify-self:start}
+  .st-add-note{margin:0; color:var(--muted); font-size:calc(14px * var(--ts,1))}
+  .st-item.is-mine label{color:var(--green-deep)}
+  .st-rm{
+    margin-inline-start:8px; padding:0; border:0; background:none; cursor:pointer; color:var(--muted);
+    font-family:inherit; font-weight:600; font-size:calc(13px * var(--ts,1)); text-decoration:underline;
+  }
+  @media (max-width:560px){ .st-add-row{grid-template-columns:minmax(0,1fr)} .st-add-box .btn{justify-self:stretch} }
   .st-res{display:grid; gap:12px; margin-top:22px}
   .res{background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:18px 20px; box-shadow:var(--shadow)}
   .res-top{display:flex; justify-content:space-between; align-items:baseline; gap:6px 14px; flex-wrap:wrap}
@@ -2785,6 +2811,52 @@ function stKeep(key, vals) {
 let stSector = null;
 let stCounts = {};
 
+/* ---------- תוספות של העסק עצמו (29.11.2026) ----------
+   עסק שלא מוצא את הסוג שלו, או מוצר/שירות/ספק שלא ברשימה, מוסיף אותו בעצמו.
+   השם נשמר בדפדפן ובטבלת hamozil_custom (כדי שנראה מה כדאי להוסיף לרשימה הקבועה).
+   המפתח מחושב מהשם: x_… לסוג עסק, c_… למוצר. לכן חמישה עסקים שכתבו אותו שם
+   נכנסים לאותה השוואה בטבלת המחירים הקיימת, בלי שום עבודה ידנית. */
+const stEsc = v => String(v == null ? '' : v).replace(/[&<>"']/g,
+  c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const stNorm = v => String(v || '').normalize('NFC').replace(/[\u0591-\u05C7]/g, '')
+  .replace(/["'`״׳.,:;!?()\[\]\-–—_/\\]/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+function stHash(v) {
+  let h = 0x811c9dc5;
+  for (const ch of v) { h ^= ch.codePointAt(0); h = Math.imul(h, 0x01000193) >>> 0; }
+  return h.toString(36);
+}
+const ST_PER = ['', 'לחודש', 'לשנה', 'לק״ג', 'ליחידה'];
+function stGet(k, d) { try { return JSON.parse(localStorage.getItem(k) || 'null') || d; } catch (e) { return d; } }
+function stPut(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+const stMySectors = () => stGet('hz_my_sectors', []);
+const stMyItems = key => stGet('hz_my_items_' + key, []);
+const stItemsOf = (key, official) => official.concat(stMyItems(key).map(i => ({ ...i, mine: true })));
+function stAllSectors() {
+  return STANDING.sectors.concat(stMySectors().map(x => ({
+    group: 'סוגי עסקים שהוספתם', key: x.key, name: x.name, who: x.name, items: [], mine: true,
+  })));
+}
+function stRegister(kind, sector, key, name, unit, per) {
+  stRpc('hamozil_add_custom', {
+    p_kind: kind, p_sector: sector, p_key: key, p_name: name,
+    p_unit: unit || 'ils', p_per: per || '', p_device: stDevice(),
+  }).catch(() => {});
+}
+function stAddSector(name) {
+  const n = stNorm(name);
+  if (n.length < 2) return null;
+  const key = 'x_' + stHash(n);
+  const list = stMySectors();
+  if (!list.find(x => x.key === key)) { list.push({ key, name: String(name).trim().slice(0, 40) }); stPut('hz_my_sectors', list); }
+  return key;
+}
+function stInvalid(input, msg) {
+  input.setCustomValidity(msg);
+  input.reportValidity();
+  input.addEventListener('input', () => input.setCustomValidity(''), { once: true });
+  input.focus();
+}
+
 function stRpc(fn, body) {
   return fetch(DB.url + '/rest/v1/rpc/' + fn, {
     method: 'POST',
@@ -2800,8 +2872,9 @@ function stRpc(fn, body) {
 /* תפריט סוגי העסקים, מקובץ לפי group */
 function stOptions() {
   const sel = stEl('stSector');
+  const cur = sel.value;
   const groups = [];
-  for (const s of STANDING.sectors) {
+  for (const s of stAllSectors()) {
     let g = groups.find(x => x.name === s.group);
     if (!g) groups.push(g = { name: s.group, list: [] });
     g.list.push(s);
@@ -2810,42 +2883,154 @@ function stOptions() {
     `<optgroup label="${g.name}">` +
     g.list.map(s => {
       const n = stCounts[s.key];
-      return `<option value="${s.key}">${s.name}${n ? ` · ${stNum(n)} עסקים שיתפו` : ''}</option>`;
+      return `<option value="${s.key}">${stEsc(s.name)}${n ? ` · ${stNum(n)} עסקים שיתפו` : ''}</option>`;
     }).join('') +
-    '</optgroup>').join('');
-  if (stSector) sel.value = stSector.key;
+    '</optgroup>').join('') +
+    '<optgroup label="לא מצאתם?"><option value="__new">+ סוג העסק שלי לא ברשימה</option></optgroup>';
+  if (cur === '__new') sel.value = '__new';
+  else if (stSector) sel.value = stSector.key;
 }
 
 function stInputs(items, saved, prefix) {
   return items.map(it => {
     const unit = it.unit === 'pct' ? 'באחוזים' : 'בשקלים';
     const id = 'st_' + prefix + '_' + it.key;
-    return `<div class="st-item">
-        <label for="${id}">${it.name} <span class="u">(${unit}${it.per ? ', ' + it.per : ''})</span></label>
+    const rm = it.mine
+      ? `<button type="button" class="st-rm" data-rm="${prefix}:${it.key}" aria-label="להסיר את ${stEsc(it.name)}">הסרה</button>`
+      : '';
+    return `<div class="st-item${it.mine ? ' is-mine' : ''}">
+        <label for="${id}">${stEsc(it.name)} <span class="u">(${unit}${it.per ? ', ' + stEsc(it.per) : ''})</span>${rm}</label>
         <input id="${id}" type="number" inputmode="decimal" min="0" step="any"
                placeholder="השאירו ריק אם לא יודעים" value="${saved[it.key] != null ? saved[it.key] : ''}">
       </div>`;
   }).join('');
 }
 
-function stPick(key) {
-  stSector = STANDING.sectors.find(s => s.key === key) || STANDING.sectors[0];
-  stEl('stSector').value = stSector.key;
-  const mine = stSector.items.length ? `
-    <div class="st-group">
-      <h3>המוצרים של ${stSector.who}</h3>
-      <p class="st-sub">מושווים מול עסקים מאותו סוג בלבד</p>
-      <div class="st-items">${stInputs(stSector.items, stLoad(stSector.key), 's')}</div>
-    </div>` : '';
-  stEl('stGroups').innerHTML = mine + `
+function stAddBox(prefix) {
+  return `<div class="st-add" data-prefix="${prefix}">
+      <button type="button" class="st-add-open" aria-expanded="false">+ להוסיף מוצר, שירות או ספק שלא ברשימה</button>
+      <div class="st-add-box" hidden>
+        <label>מה להוסיף?
+          <input type="text" class="st-add-name" maxlength="50" placeholder="למשל: עמלת תן ביס, ספק ירקות, שקיות ממותגות"></label>
+        <div class="st-add-row">
+          <label>המחיר נמדד
+            <select class="st-add-unit"><option value="ils">בשקלים</option><option value="pct">באחוזים</option></select></label>
+          <label>לפי
+            <select class="st-add-per">${ST_PER.map(p => `<option value="${p}">${p || 'סכום כולל'}</option>`).join('')}</select></label>
+        </div>
+        <button type="button" class="btn btn-primary st-add-go">הוספה לרשימה</button>
+        <p class="st-add-note">מה שתוסיפו יישמר אצלכם, ויגיע גם אלינו כדי שנוסיף אותו לכולם.
+          כשחמישה עסקים מאותו סוג יוסיפו אותו בשם הזה, תיפתח עליו השוואה.</p>
+      </div>
+    </div>`;
+}
+
+function stGeneralGroup() {
+  return `
     <div class="st-group">
       <h3>הוצאות שיש לכל עסק</h3>
       <p class="st-sub">מושוות מול כל העסקים, מכל הענפים</p>
-      <div class="st-items">${stInputs(GENERAL, stLoad(STANDING.allKey), 'g')}</div>
+      <div class="st-items">${stInputs(stItemsOf(STANDING.allKey, GENERAL), stLoad(STANDING.allKey), 'g')}</div>
+      ${stAddBox('g')}
     </div>`;
+}
+
+/* מצייר מחדש את השדות של הענף הנוכחי, ושומר את מה שכבר הוקלד ועוד לא נשלח */
+function stRender() {
+  const typed = {};
+  document.querySelectorAll('#stGroups input[id^="st_"]').forEach(i => { if (i.value !== '') typed[i.id] = i.value; });
+  if (stEl('stSector').value === '__new') {
+    stEl('stGroups').innerHTML = `
+      <div class="st-group">
+        <h3>איזה עסק יש לכם?</h3>
+        <p class="st-sub">כתבו את סוג העסק ונוסיף אותו לרשימה. אחר כך תוכלו להוסיף את המוצרים והספקים שלכם.</p>
+        <div class="st-add-box">
+          <label>סוג העסק
+            <input type="text" id="stNewSec" maxlength="40" placeholder="למשל: מספרה לכלבים, חנות לאופניים חשמליים"></label>
+          <button type="button" class="btn btn-primary" id="stNewSecGo">הוספת סוג העסק</button>
+        </div>
+      </div>` + stGeneralGroup();
+  } else {
+    const has = stSector.items.length > 0;
+    stEl('stGroups').innerHTML = `
+      <div class="st-group">
+        <h3>${has ? 'המוצרים של ' + stEsc(stSector.who) : 'המוצרים והספקים של העסק שלכם'}</h3>
+        <p class="st-sub">${has ? 'מושווים מול עסקים מאותו סוג בלבד'
+                                : 'הוסיפו את מה שאתם קונים. ההשוואה היא מול עסקים מאותו סוג בלבד'}</p>
+        <div class="st-items">${stInputs(stItemsOf(stSector.key, stSector.items), stLoad(stSector.key), 's')}</div>
+        ${stAddBox('s')}
+      </div>` + stGeneralGroup();
+  }
+  for (const id in typed) { const el = stEl(id); if (el) el.value = typed[id]; }
+}
+
+function stPick(key) {
+  if (key === '__new') {
+    if (!stSector) stSector = STANDING.sectors[0];
+    stEl('stSector').value = '__new';
+  } else {
+    stSector = stAllSectors().find(x => x.key === key) || STANDING.sectors[0];
+    stEl('stSector').value = stSector.key;
+  }
+  stRender();
   stEl('stOut').innerHTML = '';
   stEl('stMsg').hidden = true;
 }
+
+function stAddItem(wrap) {
+  const prefix = wrap.dataset.prefix;
+  const nameEl = wrap.querySelector('.st-add-name');
+  const name = nameEl.value.trim();
+  const unit = wrap.querySelector('.st-add-unit').value;
+  const per = wrap.querySelector('.st-add-per').value;
+  if (stNorm(name).length < 2) return stInvalid(nameEl, 'כתבו מה להוסיף, למשל "עמלת תן ביס"');
+  const official = prefix === 'g' ? GENERAL : stSector.items;
+  if (official.some(i => stNorm(i.name) === stNorm(name))) return stInvalid(nameEl, 'זה כבר ברשימה. מלאו את המחיר בשדה שלו');
+  const sk = prefix === 'g' ? STANDING.allKey : stSector.key;
+  const key = 'c_' + stHash(stNorm(name) + '|' + unit + '|' + per);
+  const list = stMyItems(sk);
+  if (!list.find(i => i.key === key)) { list.push({ key, name: name.slice(0, 50), unit, per }); stPut('hz_my_items_' + sk, list); }
+  stRegister('item', sk, key, name, unit, per);
+  stRender();
+  const input = stEl('st_' + prefix + '_' + key);
+  if (input) input.focus();
+}
+
+function stNewSector() {
+  const el = stEl('stNewSec');
+  const name = (el.value || '').trim();
+  const key = stAddSector(name);
+  if (!key) return stInvalid(el, 'כתבו את סוג העסק, למשל "מספרה לכלבים"');
+  stRegister('sector', key, key, name, 'ils', '');
+  stOptions();
+  stPick(key);
+}
+
+stEl('stGroups').addEventListener('click', e => {
+  const open = e.target.closest('.st-add-open');
+  if (open) {
+    const box = open.nextElementSibling;
+    box.hidden = !box.hidden;
+    open.setAttribute('aria-expanded', String(!box.hidden));
+    if (!box.hidden) box.querySelector('.st-add-name').focus();
+    return;
+  }
+  const go = e.target.closest('.st-add-go');
+  if (go) return stAddItem(go.closest('.st-add'));
+  const rm = e.target.closest('[data-rm]');
+  if (rm) {
+    const [prefix, key] = rm.dataset.rm.split(':');
+    const sk = prefix === 'g' ? STANDING.allKey : stSector.key;
+    stPut('hz_my_items_' + sk, stMyItems(sk).filter(i => i.key !== key));
+    return stRender();
+  }
+  if (e.target.id === 'stNewSecGo') stNewSector();
+});
+stEl('stGroups').addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  if (e.target.classList.contains('st-add-name')) { e.preventDefault(); stAddItem(e.target.closest('.st-add')); }
+  else if (e.target.id === 'stNewSec') { e.preventDefault(); stNewSector(); }
+});
 
 function stSay(msg) {
   stEl('stMsg').textContent = msg;
@@ -2854,7 +3039,7 @@ function stSay(msg) {
 
 function stRow(it, r, need) {
   const mine = stFmt(it, r.mine);
-  const per = it.per ? ` <small>${it.per}</small>` : '';
+  const per = it.per ? ` <small>${stEsc(it.per)}</small>` : '';
 
   if (!r.open) {
     const pct = Math.min(100, Math.round(r.n / need * 100));
@@ -2862,7 +3047,7 @@ function stRow(it, r, need) {
       ? `אתם הראשונים ששיתפו את המוצר הזה. ההשוואה תיפתח כשיגיעו ${need} עסקים.`
       : `שיתפו עד עכשיו <b>${r.n} מתוך ${need}</b> עסקים שצריך כדי לפתוח את ההשוואה על המוצר הזה.`;
     return `<div class="res">
-        <div class="res-top"><span class="res-name">${it.name}</span><span class="res-mine">${mine}${per}</span></div>
+        <div class="res-top"><span class="res-name">${stEsc(it.name)}</span><span class="res-mine">${mine}${per}</span></div>
         <span class="verdict v-mid">ההשוואה עוד לא נפתחה</span>
         <div class="prog" aria-hidden="true"><i style="width:${pct}%"></i></div>
         <p class="res-txt">${txt} המחירים שלכם שמורים בדפדפן — כשתחזרו לדף ותלחצו שוב, תראו את התוצאה.</p>
@@ -2881,11 +3066,11 @@ function stRow(it, r, need) {
   const bandW = Math.max(2, pos(r.p75) - pos(r.p25));
 
   const gap = r.mine > r.median
-    ? ` אם תגיעו לאמצע, זה <b>${stFmt(it, r.mine - r.median)} פחות</b>${it.per ? ' ' + it.per : ''}.`
+    ? ` אם תגיעו לאמצע, זה <b>${stFmt(it, r.mine - r.median)} פחות</b>${it.per ? ' ' + stEsc(it.per) : ''}.`
     : '';
 
   return `<div class="res">
-      <div class="res-top"><span class="res-name">${it.name}</span><span class="res-mine">${mine}${per}</span></div>
+      <div class="res-top"><span class="res-name">${stEsc(it.name)}</span><span class="res-mine">${mine}${per}</span></div>
       <span class="verdict ${cls}">${word}</span>
       <div class="scale" role="img" aria-label="רוב העסקים משלמים בין ${stFmt(it, r.p25)} ל-${stFmt(it, r.p75)}, ואתם ${mine}">
         <span class="band" style="inset-inline-start:${pos(r.p25)}%; width:${bandW}%"></span>
@@ -2909,12 +3094,13 @@ function stShow(sectorData, generalData) {
   const s = stSector;
   stEl('stOut').innerHTML = `
     <div class="st-res">
-      ${stBlock('המוצרים של ' + s.who + ' · מול עסקים מאותו סוג', s.items, sectorData)}
-      ${stBlock('הוצאות שיש לכל עסק · מול כל העסקים', GENERAL, generalData)}
+      ${stBlock((s.items.length ? 'המוצרים של ' + stEsc(s.who) : 'המוצרים והספקים שלכם') + ' · מול עסקים מאותו סוג',
+                stItemsOf(s.key, s.items), sectorData)}
+      ${stBlock('הוצאות שיש לכל עסק · מול כל העסקים', stItemsOf(STANDING.allKey, GENERAL), generalData)}
     </div>
     <div class="st-cta">
       <h3>רוצים לשלם פחות על הסל הזה?</h3>
-      <p>כשיצטרפו מספיק ${s.who}, נצא למכרז משותף מול הספקים על סל המוצרים הזה,
+      <p>כשיצטרפו מספיק ${stEsc(s.who)}, נצא למכרז משותף מול הספקים על סל המוצרים הזה,
          ונפרסם את התוצאה בשקיפות. בלי דמי הצטרפות, ואנחנו מקבלים רק 10% ממה שתחסכו.</p>
       <div class="acts">
         <button type="button" class="btn btn-primary" id="stJoin">להצטרף לקבוצת הרכש</button>
@@ -2931,6 +3117,7 @@ function stCollect(items, prefix) {
   const vals = {};
   for (const it of items) {
     const input = stEl('st_' + prefix + '_' + it.key);
+    if (!input) continue;
     const raw = (input.value || '').trim();
     if (!raw) continue;
     const v = +raw;
@@ -2949,9 +3136,15 @@ function stCollect(items, prefix) {
 async function stSubmit(e) {
   e.preventDefault();
   stSay('');
-  const mine = stCollect(stSector.items, 's');
+  if (stEl('stSector').value === '__new') {
+    stSay('כתבו קודם את סוג העסק ולחצו "הוספת סוג העסק".');
+    return stEl('stNewSec').focus();
+  }
+  const sItems = stItemsOf(stSector.key, stSector.items);
+  const gItems = stItemsOf(STANDING.allKey, GENERAL);
+  const mine = stCollect(sItems, 's');
   if (!mine) return;
-  const gen = stCollect(GENERAL, 'g');
+  const gen = stCollect(gItems, 'g');
   if (!gen) return;
   const hasMine = Object.keys(mine).length > 0;
   const hasGen = Object.keys(gen).length > 0;
@@ -2961,6 +3154,10 @@ async function stSubmit(e) {
   }
   if (hasMine) stKeep(stSector.key, mine);
   if (hasGen) stKeep(STANDING.allKey, gen);
+  /* השמות של מה שהעסק הוסיף בעצמו — שוב, למקרה שהשמירה הראשונה לא עברה */
+  if (stSector.mine) stRegister('sector', stSector.key, stSector.key, stSector.name, 'ils', '');
+  for (const it of sItems) if (it.mine && mine[it.key] != null) stRegister('item', stSector.key, it.key, it.name, it.unit, it.per);
+  for (const it of gItems) if (it.mine && gen[it.key] != null) stRegister('item', STANDING.allKey, it.key, it.name, it.unit, it.per);
 
   const btn = stEl('stGo');
   const label = btn.textContent;
@@ -2995,7 +3192,8 @@ function stToJoin() {
 
 function stShareSector() {
   const root = SITE.replace(/(business|private)\/$/, '');
-  const url = root + '?s=' + stSector.key + '#standing';
+  const url = root + '?s=' + stSector.key +
+              (stSector.mine ? '&sn=' + encodeURIComponent(stSector.name) : '') + '#standing';
   const text = `בדקתי כמה אני משלם לעומת עסקים אחרים מהסוג שלי (${stSector.who}). ` +
                'זה אנונימי לגמרי, בלי שם ובלי טלפון, וכל עסק שמשתף מקרב את ההשוואה לכולנו:';
   window.open('https://wa.me/?text=' + encodeURIComponent(text + '\n' + url), '_blank');
@@ -3004,9 +3202,13 @@ function stShareSector() {
 stEl('stSector').addEventListener('change', e => stPick(e.target.value));
 stEl('stForm').addEventListener('submit', stSubmit);
 
-/* סוג העסק מהקישור (?s=restaurant), אחרת הראשון ברשימה */
+/* סוג העסק מהקישור (?s=restaurant), אחרת הראשון ברשימה.
+   סוג שעסק הוסיף בעצמו מגיע עם השם שלו (?s=x_…&sn=…), ונוסף גם אצל מי שקיבל את הקישור. */
+const stQs = new URLSearchParams(location.search);
+let stStart = stQs.get('s') || STANDING.sectors[0].key;
+if (/^x_/.test(stStart) && stQs.get('sn')) stStart = stAddSector(stQs.get('sn')) || STANDING.sectors[0].key;
 stOptions();
-stPick(new URLSearchParams(location.search).get('s') || STANDING.sectors[0].key);
+stPick(stStart);
 
 /* כמה עסקים כבר שיתפו בכל ענף — מוצג רק מ-5 ומעלה. בשקט אם נכשל. */
 stRpc(STANDING.counts).then(c => {
