@@ -359,6 +359,41 @@
   .st-add-box .btn{justify-self:start}
   .st-add-note{margin:0; color:var(--muted); font-size:calc(14px * var(--ts,1))}
   .st-item.is-mine label{color:var(--green-deep)}
+  /* צילום חשבונית או מחירון (29.11.2026) */
+  .st-scan{margin-top:22px; padding:18px; border:1px solid var(--line); border-radius:12px; background:rgba(245,158,11,.06)}
+  .st-scan-btn{
+    display:inline-flex; align-items:center; gap:10px; cursor:pointer; padding:12px 18px; border-radius:10px;
+    border:2px solid var(--green); background:none; color:var(--green-deep);
+    font-family:'IBM Plex Sans Hebrew', system-ui, sans-serif; font-weight:700; font-size:calc(17px * var(--ts,1));
+  }
+  .st-scan-btn:hover{background:var(--green-soft)}
+  .st-scan-btn:focus-visible{outline:3px solid var(--gold); outline-offset:2px}
+  .st-scan-btn svg{width:22px; height:22px; flex:none}
+  .st-scan-note{margin:10px 0 0; color:var(--muted); font-size:calc(14.5px * var(--ts,1))}
+  .st-scan-wait,.st-scan-ok,.st-scan-err{margin:12px 0 0; font-weight:700}
+  .st-scan-wait{color:var(--green-deep)}
+  .st-scan-ok{color:#34D399}
+  .st-scan-err{color:var(--loss)}
+  .st-scan-review{margin-top:16px; display:grid; gap:4px}
+  .st-scan-review h4{margin:0 0 6px; font-size:calc(17px * var(--ts,1))}
+  .st-scan-vat{margin:0 0 6px; color:var(--muted); font-size:calc(14px * var(--ts,1))}
+  .st-scan-row{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.3fr); gap:10px 14px; align-items:center; padding:10px 0; border-top:1px solid var(--line)}
+  .st-scan-use{display:flex; gap:10px; align-items:center; font-weight:600; cursor:pointer}
+  .st-scan-use input{width:20px; height:20px; accent-color:var(--green); flex:none}
+  .st-scan-fields{display:grid; grid-template-columns:110px minmax(0,1fr); gap:10px}
+  .st-scan-fields input, .st-scan-fields select{
+    width:100%; min-width:0; padding:9px 11px; border:2px solid var(--line); border-radius:10px;
+    background:var(--paper); color:var(--ink); font-family:'IBM Plex Sans Hebrew', system-ui, sans-serif;
+    font-size:calc(16px * var(--ts,1)); font-weight:600;
+  }
+  .st-scan-fields input:focus, .st-scan-fields select:focus{outline:none; border-color:var(--green)}
+  .st-scan-acts{display:flex; gap:16px; align-items:center; flex-wrap:wrap; margin-top:10px}
+  @media (max-width:560px){
+    .st-scan-row{grid-template-columns:minmax(0,1fr)}
+    .st-scan-fields{grid-template-columns:minmax(0,1fr)}
+    .st-scan-fields input{max-width:170px}
+    .st-scan-btn{width:100%; justify-content:center}
+  }
   .st-rm{
     margin-inline-start:8px; padding:0; border:0; background:none; cursor:pointer; color:var(--muted);
     font-family:inherit; font-weight:600; font-size:calc(13px * var(--ts,1)); text-decoration:underline;
@@ -2945,7 +2980,7 @@ function stRender() {
       </div>` + stGeneralGroup();
   } else {
     const has = stSector.items.length > 0;
-    stEl('stGroups').innerHTML = `
+    stEl('stGroups').innerHTML = stScanBox() + `
       <div class="st-group">
         <h3>${has ? 'המוצרים של ' + stEsc(stSector.who) : 'המוצרים והספקים של העסק שלכם'}</h3>
         <p class="st-sub">${has ? 'מושווים מול עסקים מאותו סוג בלבד'
@@ -2999,7 +3034,141 @@ function stNewSector() {
   stPick(key);
 }
 
+/* ---------- צילום חשבונית או מחירון (29.11.2026) ----------
+   התמונה מוקטנת בטלפון ונשלחת לשרת הסריקה, שקורא אותה בבינה של גוגל ומחזיר שורות מחירים.
+   התמונה לא נשמרת. בעל העסק מאשר כל שורה ובוחר לאן היא נכנסת, ורק אז המחירים ממולאים. */
+const SCAN_URL = 'https://hamozil-scan.vercel.app/api/scan';
+const ST_VAT = 1.18;   // מע״מ 18% (מינואר 2025). בדף ממלאים מחירים לפני מע״מ.
+let stScanLines = [];
+
+function stScanBox() {
+  return `<div class="st-scan">
+      <button type="button" class="st-scan-btn" id="stScanBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+        צילום חשבונית או מחירון של ספק</button>
+      <input type="file" id="stScanFile" accept="image/*" capture="environment" hidden>
+      <p class="st-scan-note">נקרא מהתמונה את המחירים ונמלא אותם בשבילכם.
+        התמונה לא נשמרת, ואתם מאשרים כל שורה לפני שהיא נכנסת.</p>
+      <div id="stScanOut" aria-live="polite"></div>
+    </div>`;
+}
+
+async function stShrink(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; });
+    const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement('canvas');
+    c.width = Math.round(img.naturalWidth * k);
+    c.height = Math.round(img.naturalHeight * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', 0.82).split(',')[1];
+  } finally { URL.revokeObjectURL(url); }
+}
+
+async function stScan(file) {
+  const out = stEl('stScanOut');
+  out.innerHTML = '<p class="st-scan-wait">קוראים את התמונה… זה לוקח כמה שניות.</p>';
+  const known = stItemsOf(stSector.key, stSector.items).map(i => ({ ...i, g: 's' }))
+    .concat(stItemsOf(STANDING.allKey, GENERAL).map(i => ({ ...i, g: 'g' })));
+  try {
+    const image = await stShrink(file);
+    const r = await fetch(SCAN_URL, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ image, mime: 'image/jpeg', items: known.map(({ key, name, unit, per }) => ({ key, name, unit, per })) }),
+    });
+    const d = await r.json().catch(() => ({}));
+    if (r.status === 429) throw new Error('busy');
+    if (!r.ok || !d.ok) throw new Error('fail');
+    if (!d.lines.length) {
+      out.innerHTML = '<p class="st-scan-err">לא מצאנו בתמונה שורות עם מחירים. נסו צילום ישר, חד ומואר של כל החשבונית.</p>';
+      return;
+    }
+    const vat = d.vat === true;
+    stScanLines = d.lines.map(l => ({ ...l, price: vat && l.unit !== 'pct' ? Math.round(l.price / ST_VAT * 100) / 100 : l.price }));
+    stScanReview(known, vat);
+  } catch (e) {
+    out.innerHTML = '<p class="st-scan-err">' + (e.message === 'busy'
+      ? 'הסריקה עמוסה היום. אפשר למלא את המחירים ידנית, או לנסות שוב מחר.'
+      : 'לא הצלחנו לקרוא את התמונה. נסו שוב בעוד רגע, עם צילום חד ומואר.') + '</p>';
+  } finally {
+    const f = stEl('stScanFile'); if (f) f.value = '';
+  }
+}
+
+function stScanReview(known, vat) {
+  const opts = sel => known.map(i =>
+    `<option value="${i.g}:${i.key}"${sel === i.key ? ' selected' : ''}>${stEsc(i.name)}</option>`).join('');
+  stEl('stScanOut').innerHTML = `
+    <div class="st-scan-review">
+      <h4>מצאנו ${stScanLines.length} שורות. סמנו מה להכניס, ובחרו לאן כל מחיר נכנס:</h4>
+      ${vat ? '<p class="st-scan-vat">המחירים בתמונה כללו מע״מ, אז הורדנו 18%. כאן ממלאים מחירים לפני מע״מ.</p>' : ''}
+      ${stScanLines.map((l, n) => `
+        <div class="st-scan-row">
+          <label class="st-scan-use"><input type="checkbox" data-sl="${n}"${l.match ? ' checked' : ''}><span>${stEsc(l.name)}</span></label>
+          <div class="st-scan-fields">
+            <input type="number" inputmode="decimal" step="any" min="0" value="${l.price}" data-sp="${n}" aria-label="המחיר של ${stEsc(l.name)}">
+            <select data-st="${n}" aria-label="לאן להכניס את ${stEsc(l.name)}">
+              <option value="__add"${l.match ? '' : ' selected'}>להוסיף כמוצר חדש</option>
+              ${opts(l.match)}
+            </select>
+          </div>
+        </div>`).join('')}
+      <div class="st-scan-acts">
+        <button type="button" class="btn btn-primary" id="stScanApply">למלא את המחירים שסימנתי</button>
+        <button type="button" class="st-rm" id="stScanCancel">ביטול</button>
+      </div>
+    </div>`;
+}
+
+function stScanApply() {
+  const fills = [];
+  let added = false;
+  document.querySelectorAll('#stScanOut [data-sl]').forEach(cb => {
+    if (!cb.checked) return;
+    const n = +cb.dataset.sl, l = stScanLines[n];
+    const v = +document.querySelector(`#stScanOut [data-sp="${n}"]`).value;
+    if (!(v > 0)) return;
+    const target = document.querySelector(`#stScanOut [data-st="${n}"]`).value;
+    if (target === '__add') {
+      const key = 'c_' + stHash(stNorm(l.name) + '|' + l.unit + '|' + l.per);
+      const list = stMyItems(stSector.key);
+      if (!list.find(i => i.key === key)) {
+        list.push({ key, name: l.name.slice(0, 50), unit: l.unit, per: l.per });
+        stPut('hz_my_items_' + stSector.key, list);
+        stRegister('item', stSector.key, key, l.name, l.unit, l.per);
+      }
+      fills.push({ id: 'st_s_' + key, v });
+      added = true;
+    } else {
+      const [g, key] = target.split(':');
+      fills.push({ id: 'st_' + g + '_' + key, v });
+    }
+  });
+  if (!fills.length) {
+    stEl('stScanOut').insertAdjacentHTML('beforeend', '<p class="st-scan-err">לא סימנתם אף שורה עם מחיר.</p>');
+    return;
+  }
+  if (added) stRender();
+  let n = 0;
+  for (const f of fills) { const el = stEl(f.id); if (el) { el.value = f.v; n++; } }
+  stEl('stScanOut').innerHTML = `<p class="st-scan-ok">מילאנו ${n} מחירים מהתמונה. בדקו אותם ולחצו "תראו לי איפה אני עומד".</p>`;
+  stEl('stGo').scrollIntoView({ behavior: stStill() ? 'auto' : 'smooth', block: 'center' });
+}
+
+stEl('stGroups').addEventListener('change', e => {
+  if (e.target.id === 'stScanFile' && e.target.files && e.target.files[0]) return stScan(e.target.files[0]);
+  if (e.target.dataset && e.target.dataset.st != null) {
+    const cb = document.querySelector(`#stScanOut [data-sl="${e.target.dataset.st}"]`);
+    if (cb) cb.checked = true;
+  }
+});
+
 stEl('stGroups').addEventListener('click', e => {
+  if (e.target.closest('#stScanBtn')) return stEl('stScanFile').click();
+  if (e.target.id === 'stScanApply') return stScanApply();
+  if (e.target.id === 'stScanCancel') { stEl('stScanOut').innerHTML = ''; return; }
   const open = e.target.closest('.st-add-open');
   if (open) {
     const box = open.nextElementSibling;
